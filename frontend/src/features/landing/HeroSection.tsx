@@ -6,6 +6,7 @@ import {
   Mail, 
   Sparkles 
 } from 'lucide-react';
+import { RainEffect } from '../../components/common/RainEffect';
 
 interface HeroSectionProps {
   onOpenDemo: () => void;
@@ -28,17 +29,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
 
   return (
     <section className="relative pt-32 pb-24 md:pt-40 md:pb-36 overflow-hidden bg-stripe-mesh">
-      {/* Background ambient lighting and fine sparkle particles */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[550px] bg-gradient-to-tr from-indigo-200/25 via-slate-200/20 to-purple-100/15 blur-3xl rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-16 left-8 w-80 h-80 bg-indigo-100/20 blur-3xl rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-24 right-8 w-80 h-80 bg-purple-100/20 blur-3xl rounded-full pointer-events-none -z-10" />
+      {/* Background ambient lighting with smooth continuous float animation */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[550px] bg-gradient-to-tr from-indigo-200/25 via-slate-200/20 to-purple-100/15 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-slow" />
+      <div className="absolute top-16 left-8 w-80 h-80 bg-indigo-100/25 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-reverse" />
+      <div className="absolute top-24 right-8 w-80 h-80 bg-purple-100/25 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-slow" />
 
       {/* Subtle floating ambient particle markers */}
       <div className="absolute top-48 left-[15%] w-1.5 h-1.5 bg-slate-400 rounded-full blur-[0.5px] opacity-40 animate-pulse" />
       <div className="absolute top-36 right-[18%] w-1.5 h-1.5 bg-indigo-400 rounded-full blur-[0.5px] opacity-40 animate-pulse" style={{ animationDuration: '4s' }} />
       <div className="absolute top-72 right-[12%] w-1.5 h-1.5 bg-slate-300 rounded-full blur-[0.5px] opacity-40" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+      {/* Atmospheric digital light rain effect */}
+      <RainEffect dropCount={75} speedMultiplier={1.15} angleDeg={14} color="indigo" />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 text-center">
         
         {/* Top Badges: Crisp, monochromatic fintech pill */}
         <div className="inline-flex items-center gap-2 mb-6">

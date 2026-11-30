@@ -14,6 +14,7 @@ import { InvoiceListView } from '../invoices/InvoiceListView';
 import { SearchConsoleView } from '../search/SearchConsoleView';
 import { SettingsView } from './SettingsView';
 import { UploadModal } from '../invoices/UploadModal';
+import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
 
 interface DashboardLayoutProps {
   onBackToLanding: () => void;
@@ -34,9 +35,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           {/* Brand & Back Button */}
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                II
-              </div>
+              <InvoiceIndexLogo className="w-8 h-8" />
               <div>
                 <span className="font-extrabold text-sm text-slate-900 block leading-tight">InvoiceIndex</span>
                 <span className="text-[10px] text-slate-400 font-medium">AI Intelligence Console</span>
