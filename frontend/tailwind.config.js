@@ -6,6 +6,11 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"Space Mono"', '"IBM Plex Mono"', 'Courier New', 'monospace'],
+        receipt: ['"Space Mono"', '"IBM Plex Mono"', 'monospace'],
+      },
       colors: {
         brand: {
           50: '#f5f3ff',

@@ -6,6 +6,36 @@
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
+  
+  .font-receipt {
+    font-family: 'Space Mono', 'IBM Plex Mono', 'Courier New', monospace;
+  }
+}
+
+/* Authentic cash register & receipt thermal paper texture */
+.receipt-paper {
+  background-color: #ffffff;
+  background-image: 
+    radial-gradient(#e2e8f0 0.75px, transparent 0.75px),
+    linear-gradient(to bottom, #ffffff, #fafafa);
+  background-size: 12px 12px, 100% 100%;
+}
+
+.receipt-perforated-top {
+  background-image: radial-gradient(circle at 10px 0, transparent 6px, #ffffff 6.5px);
+  background-size: 20px 20px;
+  background-repeat: repeat-x;
+}
+
+.receipt-divider {
+  background-image: repeating-linear-gradient(
+    to right,
+    #94a3b8,
+    #94a3b8 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  height: 1px;
 }
 
 /* Modern Dynamic Stripe-Mesh with gentle, continuous ambient motion */
