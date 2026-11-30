@@ -1,6 +1,6 @@
-# InvoiceLens Frontend
+# InvoiceIndex Frontend
 
-Production-oriented SaaS frontend for **InvoiceLens — AI-Powered Invoice Intelligence & Content-Based Search Platform**.
+Production-oriented SaaS frontend for **InvoiceIndex — AI-Powered Invoice Intelligence & Content-Based Search Platform**.
 
 Built with:
 - **React 18**
@@ -71,7 +71,7 @@ cp .env.example .env
 
 Configuration variables:
 ```bash
-VITE_APP_NAME=InvoiceLens
+VITE_APP_NAME=InvoiceIndex
 VITE_APP_ENV=development
 VITE_API_BASE_URL=http://localhost:8000
 VITE_ENABLE_DEMO_MODE=true
