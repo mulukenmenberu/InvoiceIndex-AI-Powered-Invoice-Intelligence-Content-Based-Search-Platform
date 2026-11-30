@@ -6,6 +6,7 @@ import {
   Mail, 
   Sparkles 
 } from 'lucide-react';
+import { RainEffect } from '../../components/common/RainEffect';
 
 interface HeroSectionProps {
   onOpenDemo: () => void;
@@ -28,17 +29,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
 
   return (
     <section className="relative pt-32 pb-24 md:pt-40 md:pb-36 overflow-hidden bg-stripe-mesh">
-      {/* Background ambient lighting and fine sparkle particles */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[550px] bg-gradient-to-tr from-indigo-200/25 via-slate-200/20 to-purple-100/15 blur-3xl rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-16 left-8 w-80 h-80 bg-indigo-100/20 blur-3xl rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-24 right-8 w-80 h-80 bg-purple-100/20 blur-3xl rounded-full pointer-events-none -z-10" />
+      {/* Background ambient lighting with smooth continuous float animation */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[550px] bg-gradient-to-tr from-indigo-200/25 via-slate-200/20 to-purple-100/15 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-slow" />
+      <div className="absolute top-16 left-8 w-80 h-80 bg-indigo-100/25 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-reverse" />
+      <div className="absolute top-24 right-8 w-80 h-80 bg-purple-100/25 blur-3xl rounded-full pointer-events-none -z-10 animate-orb-slow" />
 
       {/* Subtle floating ambient particle markers */}
       <div className="absolute top-48 left-[15%] w-1.5 h-1.5 bg-slate-400 rounded-full blur-[0.5px] opacity-40 animate-pulse" />
       <div className="absolute top-36 right-[18%] w-1.5 h-1.5 bg-indigo-400 rounded-full blur-[0.5px] opacity-40 animate-pulse" style={{ animationDuration: '4s' }} />
       <div className="absolute top-72 right-[12%] w-1.5 h-1.5 bg-slate-300 rounded-full blur-[0.5px] opacity-40" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+      {/* Atmospheric digital light rain effect */}
+      <RainEffect dropCount={75} speedMultiplier={1.15} angleDeg={14} color="indigo" />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 text-center">
         
         {/* Top Badges: Crisp, monochromatic fintech pill */}
         <div className="inline-flex items-center gap-2 mb-6">
@@ -56,10 +60,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
           </div>
         </div>
 
-        {/* Hero Title: Crisp, balanced typography */}
+        {/* Hero Title: Crisp, balanced typography with creative cash-register monospaced highlight */}
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-[1.18]">
           Take Full Control of Your Invoices <br />
-          <span className="bg-gradient-to-r from-slate-900 via-indigo-900 to-indigo-700 bg-clip-text text-transparent">
+          <span className="font-receipt text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-indigo-700 bg-indigo-50/80 px-3.5 py-1 rounded-2xl border border-indigo-200/80 inline-block mt-2 shadow-sm">
             Search &amp; Audit Like a Pro
           </span>
         </h1>
@@ -242,8 +246,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
                     </span>
                   </div>
 
-                  {/* Realistic Scanned Paper Invoice on Desk */}
-                  <div className="relative my-auto mx-auto w-full max-w-sm sm:max-w-md bg-white rounded-xl p-4 sm:p-5 shadow-2xl border border-slate-200/90 transform sm:-rotate-[1deg] hover:rotate-0 transition-transform duration-300">
+                  {/* Realistic Scanned Cash Register Paper Invoice on Desk */}
+                  <div className="relative my-auto mx-auto w-full max-w-sm sm:max-w-md receipt-paper rounded-xl p-4 sm:p-5 shadow-2xl border border-slate-300 transform sm:-rotate-[1deg] hover:rotate-0 transition-transform duration-300 font-receipt">
                     
                     {/* Active Laser Scan Line */}
                     <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent shadow-[0_0_12px_#6366f1] z-30 pointer-events-none animate-scanner" />
@@ -251,38 +255,48 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
                     {/* Faint scanned texture overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white via-slate-50/20 to-slate-100/40 pointer-events-none rounded-xl" />
 
+                    {/* Cash Register / Thermal Receipt Header Strip */}
+                    <div className="text-center pb-2.5 mb-2.5 border-b border-dashed border-slate-300">
+                      <div className="text-[10px] font-bold tracking-widest text-slate-800 uppercase">
+                        *** REGISTER TAX INVOICE ***
+                      </div>
+                      <div className="text-[8px] text-slate-400 tracking-wider">
+                        POS-TERM: #04 · TXN: 8842-II · STORE #108
+                      </div>
+                    </div>
+
                     {/* Paper Header */}
-                    <div className="flex items-start justify-between border-b border-slate-200 pb-3 mb-3 text-left">
+                    <div className="flex items-start justify-between border-b border-slate-200 pb-2.5 mb-2.5 text-left">
                       <div>
                         {/* Bounding Box: Vendor Name -> InvoiceIndex PLC */}
                         <div className="relative inline-block border-2 border-emerald-500/80 bg-emerald-50/40 rounded px-1.5 py-0.5">
-                          <span className="text-[11px] font-extrabold text-slate-900 block font-sans">
+                          <span className="text-[11px] font-bold text-slate-900 block font-receipt">
                             InvoiceIndex PLC
                           </span>
-                          <span className="absolute -top-3 left-1 text-[8px] font-bold text-emerald-800 bg-emerald-100 px-1 rounded uppercase tracking-wider">
+                          <span className="absolute -top-3 left-1 text-[8px] font-bold text-emerald-800 bg-emerald-100 px-1 rounded uppercase tracking-wider font-sans">
                             Vendor (99.9%)
                           </span>
                         </div>
-                        <p className="text-[9px] text-slate-400 mt-1">450 Mission St, San Francisco, CA</p>
+                        <p className="text-[9px] text-slate-400 mt-1 font-receipt">450 Mission St, San Francisco, CA</p>
                       </div>
 
                       <div className="text-right">
                         {/* Bounding Box: Invoice ID */}
                         <div className="relative inline-block border-2 border-indigo-500/80 bg-indigo-50/40 rounded px-1.5 py-0.5">
-                          <span className="text-[10px] font-mono font-bold text-slate-900 block">
+                          <span className="text-[10px] font-bold text-slate-900 block font-receipt">
                             #INV-2024-8842
                           </span>
-                          <span className="absolute -top-3 right-1 text-[8px] font-bold text-indigo-800 bg-indigo-100 px-1 rounded uppercase tracking-wider">
+                          <span className="absolute -top-3 right-1 text-[8px] font-bold text-indigo-800 bg-indigo-100 px-1 rounded uppercase tracking-wider font-sans">
                             Invoice ID
                           </span>
                         </div>
-                        <p className="text-[9px] text-slate-400 mt-1">Date: Aug 15, 2024</p>
+                        <p className="text-[9px] text-slate-400 mt-1 font-receipt">Date: Aug 15, 2024</p>
                       </div>
                     </div>
 
                     {/* Paper Body Table with Bounding Box on Line Items */}
-                    <div className="space-y-1.5 text-left text-[10px] mb-3">
-                      <div className="flex justify-between font-bold text-slate-400 border-b border-slate-100 pb-1 text-[9px]">
+                    <div className="space-y-1.5 text-left text-[10px] mb-2.5 font-receipt">
+                      <div className="flex justify-between font-bold text-slate-400 border-b border-dashed border-slate-200 pb-1 text-[9px]">
                         <span>ITEM DESCRIPTION</span>
                         <span>QTY</span>
                         <span className="text-right">AMOUNT</span>
@@ -290,12 +304,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
 
                       {/* Line 1 - Highlighted with AI Bounding Box */}
                       <div className="relative border border-indigo-400/60 bg-indigo-50/30 rounded px-1.5 py-1 flex items-center justify-between">
-                        <span className="font-semibold text-slate-800 text-[10px]">
+                        <span className="font-bold text-slate-800 text-[10px]">
                           Enterprise Compute Instances (c6i.4xlarge)
                         </span>
-                        <span className="text-slate-500 font-mono">×4</span>
-                        <span className="font-mono font-bold text-slate-900">$940.00</span>
-                        <span className="absolute -top-2.5 left-2 text-[8px] font-bold text-indigo-700 bg-indigo-100 px-1 rounded">
+                        <span className="text-slate-500">×4</span>
+                        <span className="font-bold text-slate-900">$940.00</span>
+                        <span className="absolute -top-2.5 left-2 text-[8px] font-bold text-indigo-700 bg-indigo-100 px-1 rounded font-sans">
                           Line Item 1
                         </span>
                       </div>
@@ -303,36 +317,52 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
                       {/* Line 2 */}
                       <div className="flex items-center justify-between px-1.5 py-1 text-slate-600">
                         <span>High-Performance SSD Volumes (io2 500GB)</span>
-                        <span className="text-slate-400 font-mono">×1</span>
-                        <span className="font-mono font-bold text-slate-800">$534.00</span>
+                        <span className="text-slate-400">×1</span>
+                        <span className="font-bold text-slate-800">$534.00</span>
                       </div>
 
                       {/* Line 3 */}
                       <div className="flex items-center justify-between px-1.5 py-1 text-slate-600">
                         <span>CloudWatch Real-Time APM Ingestion</span>
-                        <span className="text-slate-400 font-mono">×1</span>
-                        <span className="font-mono font-bold text-slate-800">$120.00</span>
+                        <span className="text-slate-400">×1</span>
+                        <span className="font-bold text-slate-800">$120.00</span>
                       </div>
                     </div>
 
                     {/* Paper Footer with Grand Total Bounding Box */}
-                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                    <div className="pt-2 border-t border-dashed border-slate-300 flex items-center justify-between font-receipt">
                       <div className="text-[9px] text-slate-400 text-left">
-                        <span>Tax Exemption: VAT ID GB-928109</span>
+                        <span>TAX ID: GB-928109</span>
                       </div>
 
                       {/* Bounding Box: Total */}
                       <div className="relative border-2 border-emerald-500/90 bg-emerald-50/50 rounded px-2 py-0.5 text-right">
-                        <span className="text-[9px] text-slate-500 font-semibold mr-1">TOTAL (incl. 20% VAT):</span>
-                        <span className="font-mono font-extrabold text-xs text-slate-950">$1,912.80</span>
-                        <span className="absolute -top-2.5 right-1 text-[8px] font-bold text-emerald-800 bg-emerald-100 px-1 rounded">
+                        <span className="text-[9px] text-slate-500 font-semibold mr-1 font-sans">TOTAL (+20% VAT):</span>
+                        <span className="font-extrabold text-xs text-slate-950">$1,912.80</span>
+                        <span className="absolute -top-2.5 right-1 text-[8px] font-bold text-emerald-800 bg-emerald-100 px-1 rounded font-sans">
                           Total Amount
                         </span>
                       </div>
                     </div>
 
+                    {/* Barcode strip at the bottom of the printed receipt */}
+                    <div className="mt-2.5 pt-2 border-t border-dashed border-slate-200 text-center">
+                      <div className="flex items-center justify-center gap-0.5 opacity-60 h-4">
+                        {[2,1,3,1,1,2,1,3,2,1,1,3,1,2,1,1,3,2,1,2,1,3,1].map((bar, bIdx) => (
+                          <div 
+                            key={bIdx} 
+                            className="bg-slate-900 h-full rounded-2xs" 
+                            style={{ width: `${bar * 1.4}px` }} 
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[8px] text-slate-400 font-receipt tracking-widest mt-0.5 block">
+                        *8842-INVOICEINDEX-PLC*
+                      </span>
+                    </div>
+
                     {/* Subtle Stamp Overlay */}
-                    <div className="absolute bottom-6 left-8 -rotate-12 border-2 border-emerald-600/30 text-emerald-700/50 font-black text-[9px] px-2 py-0.5 rounded tracking-widest pointer-events-none uppercase">
+                    <div className="absolute bottom-10 left-6 -rotate-12 border-2 border-emerald-600/35 text-emerald-700/60 font-black text-[9px] px-2 py-0.5 rounded tracking-widest pointer-events-none uppercase font-receipt">
                       AI Verified &amp; Extracted
                     </div>
                   </div>
@@ -360,26 +390,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
 
                     <div className="space-y-2 text-xs">
                       <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Vendor</span>
-                        <span className="font-semibold text-slate-800 text-xs">InvoiceIndex PLC</span>
+                        <span className="text-[9px] font-bold text-slate-400 block uppercase font-sans">Vendor</span>
+                        <span className="font-bold text-slate-800 text-xs font-receipt">InvoiceIndex PLC</span>
                       </div>
 
                       <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Invoice Number</span>
-                        <span className="font-mono font-bold text-slate-800 text-xs">INV-2024-8842</span>
+                        <span className="text-[9px] font-bold text-slate-400 block uppercase font-sans">Invoice Number</span>
+                        <span className="font-bold text-slate-800 text-xs font-receipt">INV-2024-8842</span>
                       </div>
 
                       <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Subtotal + VAT</span>
-                        <div className="flex justify-between font-mono text-slate-700 text-[11px] mt-0.5">
+                        <span className="text-[9px] font-bold text-slate-400 block uppercase font-sans">Subtotal + VAT</span>
+                        <div className="flex justify-between font-bold text-slate-700 text-[11px] mt-0.5 font-receipt">
                           <span>Net: $1,594.00</span>
                           <span>VAT (20%): $318.80</span>
                         </div>
                       </div>
 
                       <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-sm">
-                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Total Indexed Amount</span>
-                        <span className="font-mono font-extrabold text-base text-white block mt-0.5">$1,912.80</span>
+                        <span className="text-[9px] font-bold text-slate-400 block uppercase font-sans">Total Indexed Amount</span>
+                        <span className="font-extrabold text-base text-white block mt-0.5 font-receipt">$1,912.80</span>
                       </div>
                     </div>
                   </div>

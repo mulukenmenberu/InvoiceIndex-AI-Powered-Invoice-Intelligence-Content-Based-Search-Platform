@@ -8,6 +8,7 @@ import {
   Sparkles,
   ArrowRight
 } from 'lucide-react';
+import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
 
 interface DashboardPreviewProps {
   onNavigateDashboard: () => void;
@@ -61,9 +62,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
             <div className="w-full md:w-56 bg-white border-r border-slate-200 p-4 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 px-2 mb-6">
-                  <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
-                    II
-                  </div>
+                  <InvoiceIndexLogo className="w-7 h-7" size={28} />
                   <span className="font-extrabold text-sm text-slate-900">InvoiceIndex</span>
                 </div>
 

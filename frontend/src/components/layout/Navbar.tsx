@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, Menu, X, FileSearch } from 'lucide-react';
+import { Sparkles, ArrowRight, Menu, X } from 'lucide-react';
+import { InvoiceIndexLogo } from '../common/InvoiceIndexLogo';
 
 interface NavbarProps {
   onOpenDemo?: () => void;
@@ -22,10 +23,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
       <nav className="max-w-5xl mx-auto glass-pill rounded-full px-5 py-2 flex items-center justify-between transition-all duration-300">
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm ring-1 ring-slate-800/80 group-hover:bg-slate-800 transition-colors">
-            <FileSearch className="w-4 h-4 text-indigo-400" />
-          </div>
-          <span className="font-extrabold text-base tracking-tight text-slate-900">
+          <InvoiceIndexLogo className="w-8 h-8" />
+          <span className="font-extrabold text-base tracking-tight text-slate-900 group-hover:text-indigo-950 transition-colors">
             InvoiceIndex
           </span>
         </a>
