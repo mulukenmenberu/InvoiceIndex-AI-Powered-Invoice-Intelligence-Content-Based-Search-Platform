@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <a 
-                  href="https://github.com/mulukenmenberu/InvoiceLens---AI-Powered-Invoice-Intelligence-Content-Based-Search-Platform" 
+                  href="https://github.com/mulukenmenberu/InvoiceIndex---AI-Powered-Invoice-Intelligence-Content-Based-Search-Platform" 
                   target="_blank" 
                   rel="noreferrer"
                   className="hover:text-slate-900 transition-colors flex items-center gap-1.5"

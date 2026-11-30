@@ -8,112 +8,74 @@
 
 InvoiceIndex is a production-oriented, cloud-native document intelligence application designed for automated invoice ingestion, AI optical extraction, and sub-second content-based search across all invoice fields, line items, and taxes.
 
-### High-Level Architecture Flow
-
-```mermaid
-graph TD
-    Client["Client / User Browser (React App on CloudFront + S3)"]
-    CF["Amazon CloudFront CDN"]
-    S3Web["Amazon S3 (Frontend Static Hosting)"]
-    APIGW["Amazon API Gateway (REST API)"]
-    S3Raw["Amazon S3 (Invoice Documents Bucket: PDF, JPG, PNG)"]
-    DDB["Amazon DynamoDB (Invoices & Users Tables)"]
-    Bedrock["Amazon Bedrock (Multimodal LLM / Claude Vision OCR)"]
-    
-    subgraph Compute ["Serverless Compute (AWS Lambda)"]
-        AuthLambda["Auth Lambda (Signup, Login, JWT Token Gen)"]
-        UploadLambda["Upload Invoice Lambda (Generates Presigned S3 PUT URL)"]
-        ProcessLambda["Process Invoice Lambda (S3 Event-Triggered OCR & Parsing)"]
-        SearchLambda["Search Invoices Lambda (Scan / GSI Query on Extracted Fields)"]
-        InvoiceDetailLambda["Get / Delete Invoice Lambda (Presigned S3 GET URL)"]
-    end
-
-    %% Web Delivery
-    Client -->|HTTPS Request| CF
-    CF -->|Fetch Assets| S3Web
-
-    %% Authentication & API
-    Client -->|1. Register / Login| APIGW
-    APIGW -->|Route /auth/*| AuthLambda
-    AuthLambda -->|Verify Password / Store User| DDB
-    AuthLambda -->|Return JWT Token| Client
-
-    %% Upload Flow
-    Client -->|2. Request Presigned Upload URL| APIGW
-    APIGW -->|Bearer Token Authorized| UploadLambda
-    UploadLambda -->|Generate Presigned S3 PUT URL| Client
-    Client -->|3. Direct Binary Upload PDF/PNG/JPG| S3Raw
-
-    %% Processing Flow
-    S3Raw -->|4. s3:ObjectCreated Event| ProcessLambda
-    ProcessLambda -->|5. Multi-modal Extraction Request| Bedrock
-    Bedrock -->|6. Extracted JSON (Line Items, VAT, Totals)| ProcessLambda
-    ProcessLambda -->|7. Persist Extracted Document Data| DDB
-
-    %% Search & Retrieval Flow
-    Client -->|8. Query 'EC2', '20% VAT', 'Dell'| APIGW
-    APIGW -->|Route /invoices/search| SearchLambda
-    SearchLambda -->|Query / Scan Extracted Metadata| DDB
-    SearchLambda -->|Return Results with Presigned Image URL| Client
-    Client -->|9. Render Extracted Data & View Scanned Invoice| S3Raw
-```
+The architecture emphasizes simplicity, security, and developer clarity:
+- **Serverless execution:** Zero persistent EC2/container instances. Every handler runs on AWS Lambda.
+- **Direct S3 streaming:** Multi-megabyte PDFs and images bypass API Gateway payload limits through S3 presigned `PUT` URLs.
+- **Multi-modal AI with Bedrock:** Native Claude Vision models extract tables, line items, and VAT rates without brittle regular expressions or template configs.
+- **Custom Lambda Authentication:** Fast, lightweight HMAC-SHA256 JWT auth backed by DynamoDB (eliminating AWS Cognito complexity).
 
 ---
 
-## 2. Core Functional Workflows
+## 2. Cloud Architecture Diagram
 
-### A. User Registration & Authentication (Custom Lambda Auth — No Cognito)
-1. **User Sign-up / Login:** The React client sends user credentials over HTTPS to API Gateway (`/api/v1/auth/signup` or `/api/v1/auth/login`).
-2. **Auth Lambda:** Validates input, hashes passwords using bcrypt/Argon2, and stores or queries user records in DynamoDB (`invoiceindex-users`).
-3. **Session Management:** Issues stateless HMAC-SHA256 JWT tokens. Subsequent API Gateway requests use a Lambda Authorizer or function-level JWT verification.
+The system connects four decoupled architectural layers:
 
-### B. Document Upload via S3 Presigned URLs
-1. **Upload Request:** Authenticated client sends invoice metadata (filename, content type: `application/pdf`, `image/png`, `image/jpeg`) to `POST /api/v1/invoices/upload`.
-2. **Presigned URL Generation:** `UploadInvoiceLambda` generates an S3 Presigned `PUT` URL with a time-limited expiration (e.g., 15 minutes) and server-side KMS encryption enforced.
-3. **Direct Upload:** Client uploads the raw PDF or image file directly to the private S3 bucket (`invoices/raw/{userId}/{invoiceId}.pdf`), bypassing API Gateway payload limits.
-
-### C. Asynchronous AI Extraction (S3 Event Trigger + Bedrock)
-1. **S3 Event Trigger:** The creation of an object in the S3 raw prefix emits an `s3:ObjectCreated:*` notification that directly triggers `ProcessInvoiceLambda`.
-2. **Bedrock Multi-modal OCR & Parsing:** `ProcessInvoiceLambda` retrieves the document binary from S3 and invokes Amazon Bedrock using foundation vision models (e.g., Claude 3.5 Sonnet / Haiku).
-3. **Structured Extraction:** Bedrock extracts:
-   - Vendor details (Name, Address, Tax/VAT ID)
-   - Invoice numbers, Issue Dates, Due Dates
-   - Line items (SKU, Description, Quantity, Unit Price, Amount)
-   - Tax breakdowns (Standard VAT, Reduced rates, Reverse charges)
-   - Totals and Currency
-4. **Persistence:** The parsed data is structured in JSON and saved in DynamoDB (`invoiceindex-invoices`) along with optical confidence scores and processing status (`PROCESSED`).
-
-### D. Full Content-Based Search & Secure Document Preview
-1. **Universal Search:** Client queries `GET /api/v1/invoices/search?q={searchTerm}` through API Gateway.
-2. **Search Lambda:** Executes filtered queries or DynamoDB scans across indexed token fields (vendor, line item descriptions, invoice IDs, tax amounts).
-3. **Presigned View URL:** For matching records, Lambda generates a temporary S3 Presigned `GET` URL allowing the React frontend to display the original invoice image or PDF directly in a secure modal/preview without making the S3 bucket public.
+![InvoiceIndex Cloud Architecture](invoiceindex-architecture.gif)
 
 ---
 
-## 3. Storage & Database Schema (DynamoDB)
+## 3. End-to-End Execution Flow
 
-### Primary Table: `invoiceindex-invoices`
-- **Partition Key (`PK`):** `USER#{userId}`
-- **Sort Key (`SK`):** `INVOICE#{invoiceId}`
-- **Attributes:**
-  - `invoiceNumber`: string
-  - `vendorName`: string
-  - `issueDate`: string (ISO 8601)
-  - `dueDate`: string (ISO 8601)
-  - `currency`: string (e.g. `USD`, `EUR`)
-  - `subtotal`: number
-  - `taxAmount`: number
-  - `totalAmount`: number
-  - `status`: string (`UPLOADED` | `PROCESSING` | `PROCESSED` | `FAILED`)
-  - `confidenceScore`: number
-  - `s3Key`: string
-  - `lineItems`: list of maps `[{ description, quantity, unitPrice, amount }]`
-  - `searchTokens`: string set (normalized tokens for keyword searching)
-- **Global Secondary Index (GSI1):**
-  - `GSI1PK`: `STATUS#{status}`
-  - `GSI1SK`: `DATE#{issueDate}`
+| Step | Layer | Action & Responsibility |
+| :---: | :--- | :--- |
+| **1** | **Client Layer** | Browser requests the React SPA over HTTPS via **Amazon CloudFront** CDN, backed by an **Amazon S3** static website bucket. |
+| **2** | **Authentication** | Client signs up or logs in via `POST /auth/login`. **API Gateway** calls **Auth Lambda**, which hashes passwords, verifies records in **Amazon DynamoDB** (`Users table`), and returns a signed JWT. |
+| **3** | **Invoice Upload** | Client calls `POST /invoices/upload`. **Upload Lambda** returns an S3 presigned `PUT` URL. The browser streams the raw PDF/PNG/JPG directly to the private **Amazon S3** (`Invoices bucket`). |
+| **4** | **AI Extraction** | The S3 `ObjectCreated` event automatically triggers the **Process Invoice Lambda**. The Lambda calls **Amazon Bedrock (Claude Vision)**, which reads the document, extracts line items, VAT, and totals, and saves the structured JSON into **Amazon DynamoDB** (`Invoices table`). |
+| **5** | **Search & Preview** | User queries any keyword (vendor name, line-item SKU, VAT rate). **Search Lambda** queries DynamoDB and returns matched metadata along with an S3 presigned `GET` URL for instant document preview. |
 
-### Users Table: `invoiceindex-users`
-- **Partition Key (`PK`):** `USER#{userId}`
-- **Sort Key (`SK`):** `PROFILE`
-- **Attributes:** `email`, `passwordHash`, `createdAt`, `planTier`
+---
+
+## 4. Deep-Dive Component Specifications
+
+### 4.1 Client Layer
+- **Framework:** React 18 with TypeScript, Tailwind CSS, and Vite.
+- **Hosting:** Amazon S3 static web bucket with public access blocked; all web traffic routes through an **Amazon CloudFront** distribution with Origin Access Control (OAC) and HTTPS enforcement.
+- **Features:**
+  - Modern desktop & mobile responsive landing page.
+  - Interactive OCR and content search sandbox.
+  - Split-screen invoice viewer using temporary presigned URLs.
+
+### 4.2 Serverless Compute (AWS Lambda)
+- **Runtime:** Python 3.12+ with AWS Lambda Powertools for structured logging and tracing.
+- **Lambda Functions:**
+  1. `auth`: Handles user registration, password hashing (bcrypt), and JWT generation without AWS Cognito.
+  2. `upload_invoice`: Issues secure, time-limited presigned S3 `PUT` URLs.
+  3. `process_invoice`: Asynchronously triggered on `s3:ObjectCreated:*`. Streams the file to Bedrock, parses JSON, and updates DynamoDB status.
+  4. `search_invoices`: Implements full-content search queries and scans across extracted invoice fields.
+  5. `get_invoice` / `delete_invoice`: Provides individual invoice retrieval, presigned `GET` generation, and cleanup.
+
+### 4.3 AI Engine (Amazon Bedrock)
+- **Foundation Model:** Anthropic Claude 3.5 Sonnet / Haiku (via AWS Bedrock Converse / InvokeModel API).
+- **Processing Capabilities:**
+  - Multi-column document layout understanding.
+  - Image auto-deskewing and noise filtering on mobile camera captures.
+  - Structured entity extraction: vendor name, vendor VAT/tax registration, line-item descriptions, quantities, unit costs, tax rates, currency, subtotal, and total amount.
+
+### 4.4 Storage & Database (DynamoDB & S3)
+- **Private S3 Invoices Bucket:**
+  - SSE-KMS encryption enabled by default.
+  - All public access strictly blocked.
+  - Lifecycle policies for archival and temporary uploads.
+- **Amazon DynamoDB Tables:**
+  - `invoiceindex-users`: Stores `userId` (PK), `email`, `passwordHash`, `createdAt`, `planTier`.
+  - `invoiceindex-invoices`: Primary table partitioned by `USER#{userId}` with sort key `INVOICE#{invoiceId}`. Stores extracted line items, metadata, status (`UPLOADED`, `PROCESSING`, `PROCESSED`), and tokenized search terms.
+
+---
+
+## 5. Security Architecture
+
+1. **Least Privilege IAM:** Execution roles for Lambda functions are strictly scoped to required S3 prefixes, DynamoDB tables, and Bedrock model IDs.
+2. **No Long-Lived Public URLs:** Invoice files are never exposed publicly. Access is only granted via time-limited presigned URLs (15-minute expiration).
+3. **Zero Secrets in Frontend:** No AWS credentials, Bedrock keys, or private tokens exist in client-side code.
+4. **Encryption Everywhere:** TLS 1.3 in transit via CloudFront & API Gateway; AWS KMS encryption at rest across S3 and DynamoDB.
