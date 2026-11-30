@@ -34,11 +34,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           {/* Brand & Back Button */}
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 font-bold text-sm">
-                IL
+              <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                II
               </div>
               <div>
-                <span className="font-extrabold text-sm text-slate-900 block leading-tight">InvoiceLens</span>
+                <span className="font-extrabold text-sm text-slate-900 block leading-tight">InvoiceIndex</span>
                 <span className="text-[10px] text-slate-400 font-medium">AI Intelligence Console</span>
               </div>
             </div>

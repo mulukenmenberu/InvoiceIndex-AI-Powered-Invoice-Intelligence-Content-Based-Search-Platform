@@ -19,14 +19,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
 
   return (
     <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6">
-      <nav className="max-w-5xl mx-auto glass-pill rounded-full px-5 py-2.5 flex items-center justify-between transition-all duration-300">
+      <nav className="max-w-5xl mx-auto glass-pill rounded-full px-5 py-2 flex items-center justify-between transition-all duration-300">
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform duration-200">
-            <FileSearch className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm ring-1 ring-slate-800/80 group-hover:bg-slate-800 transition-colors">
+            <FileSearch className="w-4 h-4 text-indigo-400" />
           </div>
-          <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 bg-clip-text text-transparent">
-            InvoiceLens
+          <span className="font-extrabold text-base tracking-tight text-slate-900">
+            InvoiceIndex
           </span>
         </a>
 
@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
             <a
               key={link.label}
               href={link.href}
-              className="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors duration-150"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors duration-150"
             >
               {link.label}
             </a>
@@ -44,19 +44,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
         </div>
 
         {/* Action Buttons */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2">
           <button
             onClick={onOpenDemo}
-            className="text-xs font-semibold text-slate-700 hover:text-brand-600 px-3.5 py-2 rounded-full transition-colors"
+            className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 px-3.5 py-1.5 rounded-full transition-colors"
           >
             Request Demo
           </button>
           <button
             onClick={onNavigateDashboard}
-            className="group relative inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-500/30 hover:shadow-brand-500/50 hover:brightness-105 transition-all duration-200 active:scale-95"
+            className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm hover:bg-slate-800 hover:shadow transition-all duration-150 active:scale-95"
           >
             <span>Get Started</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" />
+            <ArrowRight className="w-3 h-3 text-slate-300 group-hover:translate-x-0.5 group-hover:text-white transition-all" />
           </button>
         </div>
 
@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-sm font-medium text-slate-700 hover:text-brand-600 py-1.5 px-2 rounded-lg hover:bg-brand-50/50"
+                className="text-sm font-medium text-slate-700 hover:text-slate-950 py-2 px-3 rounded-lg hover:bg-slate-100/70 transition-colors"
               >
                 {link.label}
               </a>
@@ -90,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
                   setMobileMenuOpen(false);
                   onOpenDemo?.();
                 }}
-                className="w-full py-2 text-sm font-medium text-slate-700 rounded-xl hover:bg-slate-100"
+                className="w-full py-2 text-sm font-medium text-slate-700 rounded-xl hover:bg-slate-100 transition-colors"
               >
                 Request Demo
               </button>
@@ -99,10 +99,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
                   setMobileMenuOpen(false);
                   onNavigateDashboard?.();
                 }}
-                className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-md shadow-brand-500/30 flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-sm hover:bg-slate-800 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Get Started Free</span>
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-indigo-300" />
               </button>
             </div>
           </div>

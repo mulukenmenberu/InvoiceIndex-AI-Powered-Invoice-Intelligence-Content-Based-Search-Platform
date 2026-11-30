@@ -43,7 +43,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
         'Priority email & ticket support',
       ],
       ctaText: 'Get Started with Pro',
-      ctaStyle: 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-500/30 hover:brightness-105',
+      ctaStyle: 'bg-slate-900 text-white hover:bg-slate-800 shadow-sm',
       action: onNavigateDashboard,
       popular: true,
     },
@@ -61,20 +61,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
         'Dedicated Solutions Architect & 99.9% SLA',
       ],
       ctaText: 'Contact Sales',
-      ctaStyle: 'bg-slate-900 text-white hover:bg-slate-800',
+      ctaStyle: 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50',
       action: onOpenDemo,
       popular: false,
     },
   ];
 
   return (
-    <section id="pricing" className="py-24 relative bg-white">
+    <section id="pricing" className="py-24 relative bg-subtle-stripes border-t border-slate-100">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5 text-slate-800" />
             <span>Transparent Pricing</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -97,7 +97,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             <button
               onClick={() => setAnnualBilling(true)}
               className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 ${
-                annualBilling ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                annualBilling ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <span>Annual Billing</span>
@@ -115,7 +115,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
               key={idx}
               className={`relative rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 ${
                 plan.popular
-                  ? 'glass-card border-2 border-brand-500 ring-4 ring-brand-500/10 shadow-2xl scale-[1.02] z-10'
+                  ? 'bg-white border-2 border-slate-900 ring-4 ring-slate-900/5 shadow-xl scale-[1.02] z-10'
                   : 'bg-white border border-slate-200/90 shadow-sm hover:shadow-md'
               }`}
             >
@@ -123,9 +123,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-base font-bold text-slate-900">{plan.name}</span>
                   <span
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full ${
+                    className={`text-[11px] font-semibold px-3 py-1 rounded-full ${
                       plan.popular
-                        ? 'bg-brand-100 text-brand-700 border border-brand-200'
+                        ? 'bg-slate-900 text-white'
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -134,7 +134,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
                 </div>
 
                 <div className="flex items-baseline gap-1.5 my-4">
-                  <span className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+                  <span className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight font-mono">
                     {plan.price}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">{plan.period}</span>
@@ -150,7 +150,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
                   </div>
                   {plan.features.map((feature, fIdx) => (
                     <div key={fIdx} className="flex items-start gap-2.5 text-xs text-slate-700">
-                      <div className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-4 h-4 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 mt-0.5">
                         <Check className="w-3 h-3" />
                       </div>
                       <span>{feature}</span>

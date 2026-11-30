@@ -25,22 +25,22 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md shadow-brand-500/25">
+              <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm">
                 <FileSearch className="w-4 h-4" />
               </div>
               <span className="font-extrabold text-base tracking-tight text-slate-900">
-                InvoiceLens
+                InvoiceIndex
               </span>
             </div>
             
             <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
-              AI-Powered Invoice Intelligence & Content-Based Search Platform. 
+              AI-Powered Invoice Intelligence &amp; Content-Based Search Platform. 
               Extract structured line items, taxes, and vendor details with Amazon Bedrock.
             </p>
 
             <div className="flex items-center gap-2 pt-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-[11px] font-semibold text-slate-600">AWS Bedrock Models Active</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span className="text-[11px] font-medium text-slate-600">AWS Bedrock Models Active</span>
             </div>
           </div>
 
@@ -48,10 +48,10 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">Product</h4>
             <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#features" className="hover:text-brand-600 transition-colors">Features</a></li>
-              <li><a href="#preview" className="hover:text-brand-600 transition-colors">Content Search Sandbox</a></li>
-              <li><a href="#how-it-works" className="hover:text-brand-600 transition-colors">How It Works</a></li>
-              <li><a href="#pricing" className="hover:text-brand-600 transition-colors">Pricing & Plans</a></li>
+              <li><a href="#preview" className="hover:text-slate-900 transition-colors">Content Search Sandbox</a></li>
+              <li><a href="#features" className="hover:text-slate-900 transition-colors">Features</a></li>
+              <li><a href="#how-it-works" className="hover:text-slate-900 transition-colors">How It Works</a></li>
+              <li><a href="#pricing" className="hover:text-slate-900 transition-colors">Pricing &amp; Plans</a></li>
             </ul>
           </div>
 
@@ -64,22 +64,22 @@ export const Footer: React.FC = () => {
                   href="https://github.com/mulukenmenberu/InvoiceLens---AI-Powered-Invoice-Intelligence-Content-Based-Search-Platform" 
                   target="_blank" 
                   rel="noreferrer"
-                  className="hover:text-brand-600 transition-colors flex items-center gap-1.5"
+                  className="hover:text-slate-900 transition-colors flex items-center gap-1.5"
                 >
-                  <GithubIcon className="w-3.5 h-3.5" />
+                  <GithubIcon className="w-3.5 h-3.5 text-slate-700" />
                   <span>GitHub Repository</span>
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-brand-600 transition-colors flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
+                <a href="#features" className="hover:text-slate-900 transition-colors flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-slate-500" />
                   <span>Architecture Docs</span>
                 </a>
               </li>
               <li>
-                <a href="#demo" className="hover:text-brand-600 transition-colors flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Security & Compliance</span>
+                <a href="#demo" className="hover:text-slate-900 transition-colors flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Security &amp; Compliance</span>
                 </a>
               </li>
             </ul>
@@ -98,7 +98,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} InvoiceLens. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} InvoiceIndex. All rights reserved.</p>
           <div className="flex items-center gap-1 text-slate-400">
             <span>Crafted for high-accuracy financial intelligence</span>
           </div>

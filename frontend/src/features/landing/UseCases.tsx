@@ -1,5 +1,5 @@
 import React from 'react';
-import { Landmark, FileSpreadsheet, ShieldAlert, Receipt } from 'lucide-react';
+import { Landmark, FileSpreadsheet, ShieldAlert, Receipt, Building2 } from 'lucide-react';
 
 export const UseCases: React.FC = () => {
   const cases = [
@@ -34,12 +34,13 @@ export const UseCases: React.FC = () => {
   ];
 
   return (
-    <section className="py-24 relative bg-slate-50/70 border-t border-slate-200/60">
+    <section className="py-24 relative bg-white border-t border-slate-100">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-100/70 text-brand-800 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-3">
+            <Building2 className="w-3.5 h-3.5 text-slate-800" />
             <span>Enterprise Impact</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -61,16 +62,16 @@ export const UseCases: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                      <Icon className="w-6 h-6" />
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-800 flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div className="text-right">
-                      <span className="text-lg font-extrabold text-brand-600 block">{c.stat}</span>
+                      <span className="text-base font-extrabold text-slate-900 block font-mono">{c.stat}</span>
                       <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{c.statLabel}</span>
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">
+                  <h3 className="text-base font-bold text-slate-900 mb-2">
                     {c.title}
                   </h3>
 

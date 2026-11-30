@@ -98,20 +98,20 @@ export const InteractivePlayground: React.FC = () => {
   ];
 
   return (
-    <section id="preview" className="py-20 relative bg-gradient-to-b from-white via-brand-50/25 to-white">
+    <section id="preview" className="py-20 relative bg-subtle-stripes border-t border-slate-100">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5 text-slate-800" />
             <span>Interactive Sandbox</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
             Search Across Every Word Inside Any Invoice
           </h2>
           <p className="mt-3 text-slate-600 text-sm sm:text-base">
-            Unlike basic systems that only tag vendor names, InvoiceLens deeply indexes every line item, description, tax rate, and note with AI precision.
+            Unlike basic systems that only tag vendor names, InvoiceIndex deeply indexes every line item, description, tax rate, and note with AI precision.
           </p>
         </div>
 
@@ -121,17 +121,17 @@ export const InteractivePlayground: React.FC = () => {
           {/* Search Bar Input */}
           <div className="relative mb-4">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-brand-600" />
+              <Search className="h-4 w-4 text-slate-400" />
             </div>
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Type to search: 'EC2', '19% VAT', 'Dell Workstations', 'Warranty'..."
-              className="w-full pl-12 pr-28 py-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:bg-white transition-all shadow-inner"
+              className="w-full pl-11 pr-28 py-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white transition-all"
             />
             <div className="absolute inset-y-0 right-2 flex items-center">
-              <span className="text-[11px] font-semibold text-brand-700 bg-brand-100/70 border border-brand-200 px-2.5 py-1 rounded-xl">
+              <span className="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl">
                 {filteredInvoices.length} {filteredInvoices.length === 1 ? 'match' : 'matches'}
               </span>
             </div>
@@ -146,8 +146,8 @@ export const InteractivePlayground: React.FC = () => {
                 onClick={() => setQuery(pill)}
                 className={`text-xs px-3 py-1 rounded-full border transition-all ${
                   query.toLowerCase() === pill.toLowerCase()
-                    ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300 hover:bg-brand-50/50'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {pill}
@@ -185,31 +185,31 @@ export const InteractivePlayground: React.FC = () => {
                     onClick={() => setSelectedInvoice(inv)}
                     className={`cursor-pointer p-4 rounded-2xl transition-all border ${
                       activeInvoice?.id === inv.id
-                        ? 'bg-brand-50/60 border-brand-300 ring-2 ring-brand-500/20 shadow-sm'
+                        ? 'bg-slate-50 border-slate-400 shadow-sm'
                         : 'bg-white border-slate-200/70 hover:border-slate-300 hover:bg-slate-50/50'
                     }`}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                        <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-mono font-bold text-xs shadow-sm">
                           {inv.vendor.charAt(0)}
                         </div>
                         <div>
                           <h4 className="text-xs font-bold text-slate-900 line-clamp-1">{inv.vendor}</h4>
-                          <span className="text-[10px] text-slate-500">{inv.invoiceNumber}</span>
+                          <span className="text-[10px] text-slate-500 font-mono">{inv.invoiceNumber}</span>
                         </div>
                       </div>
-                      <span className="text-xs font-extrabold text-slate-900">{inv.total}</span>
+                      <span className="text-xs font-mono font-bold text-slate-900">{inv.total}</span>
                     </div>
 
-                    <p className="mt-2.5 text-[11px] text-slate-600 bg-white/70 p-2 rounded-lg border border-slate-100 line-clamp-2">
-                      <span className="font-semibold text-brand-700">Matched Content:</span> {inv.highlightSnippet}
+                    <p className="mt-2.5 text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100 line-clamp-2">
+                      <span className="font-semibold text-slate-900">Matched Content:</span> {inv.highlightSnippet}
                     </p>
 
                     <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
                       <span>{inv.date}</span>
-                      <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
+                      <span className="text-slate-600 font-medium flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         {inv.confidence}% confidence
                       </span>
                     </div>
@@ -227,7 +227,7 @@ export const InteractivePlayground: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-extrabold text-slate-900">{activeInvoice.vendor}</span>
-                        <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                        <span className="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-200">
                           Verified
                         </span>
                       </div>
@@ -273,9 +273,9 @@ export const InteractivePlayground: React.FC = () => {
                           <span className="text-[10px] font-semibold text-slate-400 block mb-1">TAX BREAKDOWN</span>
                           <span className="text-xs font-bold text-slate-800">{activeInvoice.tax}</span>
                         </div>
-                        <div className="p-3 bg-brand-50/70 rounded-xl border border-brand-200/60">
-                          <span className="text-[10px] font-semibold text-brand-700 block mb-1">TOTAL AMOUNT</span>
-                          <span className="text-xs font-extrabold text-brand-900">{activeInvoice.total}</span>
+                        <div className="p-3 bg-slate-900 text-white rounded-xl shadow-sm">
+                          <span className="text-[10px] font-semibold text-slate-300 block mb-1">TOTAL AMOUNT</span>
+                          <span className="text-xs font-mono font-bold text-white">{activeInvoice.total}</span>
                         </div>
                       </div>
 
@@ -283,7 +283,7 @@ export const InteractivePlayground: React.FC = () => {
                       <div>
                         <div className="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
                           <span>Extracted Line Items ({activeInvoice.lineItems.length})</span>
-                          <span className="text-[11px] text-brand-600 font-semibold">Optical OCR + LLM Parsing</span>
+                          <span className="text-[11px] text-slate-500 font-mono">Optical Layout + LLM Parsing</span>
                         </div>
                         <div className="border border-slate-200 rounded-xl overflow-hidden">
                           <table className="w-full text-left text-xs">

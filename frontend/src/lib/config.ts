@@ -11,7 +11,7 @@ interface AppConfig {
 }
 
 function validateConfig(): AppConfig {
-  const appName = import.meta.env.VITE_APP_NAME || 'InvoiceLens';
+  const appName = import.meta.env.VITE_APP_NAME || 'InvoiceIndex';
   const appEnv = (import.meta.env.VITE_APP_ENV || 'development') as AppConfig['appEnv'];
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
   const enableDemoMode = import.meta.env.VITE_ENABLE_DEMO_MODE !== 'false';

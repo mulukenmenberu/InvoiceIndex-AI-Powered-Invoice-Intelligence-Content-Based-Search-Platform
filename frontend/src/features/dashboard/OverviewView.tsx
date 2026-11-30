@@ -44,7 +44,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             Workspace Intelligence
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Welcome to InvoiceLens
+            Welcome to InvoiceIndex
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-brand-100/90 leading-relaxed">
             Your document indexing pipeline is operating normally. Upload PDF or image invoices to trigger zero-template extraction and full-content search.
