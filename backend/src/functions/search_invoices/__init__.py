@@ -1,0 +1,1 @@
+"""Search invoices handler module."""

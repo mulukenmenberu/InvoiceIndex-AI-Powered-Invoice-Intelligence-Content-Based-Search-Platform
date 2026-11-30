@@ -1,0 +1,1 @@
+"""Delete invoice handler module."""

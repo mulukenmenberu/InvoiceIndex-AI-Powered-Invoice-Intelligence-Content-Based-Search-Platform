@@ -1,0 +1,1 @@
+"""Repositories for DynamoDB access."""
