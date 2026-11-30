@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { 
+  FileText, 
+  Search, 
+  UploadCloud, 
+  Settings, 
+  CheckCircle2, 
+  Sparkles,
+  ArrowRight
+} from 'lucide-react';
+
+interface DashboardPreviewProps {
+  onNavigateDashboard: () => void;
+}
+
+export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDashboard }) => {
+  const [activeTab, setActiveTab] = useState<'invoices' | 'search'>('invoices');
+
+  return (
+    <section className="py-24 relative bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        {/* Header */}
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Product Experience</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Designed for Financial Clarity
+          </h2>
+          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+            An intuitive dashboard built for rapid search, bulk invoice management, and instant drill-downs.
+          </p>
+        </div>
+
+        {/* Dashboard Shell Frame */}
+        <div className="rounded-3xl border border-slate-200 bg-slate-900 shadow-2xl p-2 sm:p-4 max-w-5xl mx-auto overflow-hidden">
+          
+          {/* Window Control Bar */}
+          <div className="flex items-center justify-between px-3 py-2 text-slate-400 text-xs border-b border-slate-800 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+              <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+              <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+              <span className="ml-3 font-mono text-[11px] text-slate-400">app.invoicelens.io/dashboard</span>
+            </div>
+            <button
+              onClick={onNavigateDashboard}
+              className="text-[11px] font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1"
+            >
+              <span>Open Full App</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          {/* Internal Dashboard Mock UI */}
+          <div className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 flex flex-col md:flex-row min-h-[480px]">
+            
+            {/* Sidebar Mock */}
+            <div className="w-full md:w-56 bg-white border-r border-slate-200 p-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2.5 px-2 mb-6">
+                  <div className="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-xs">
+                    IL
+                  </div>
+                  <span className="font-extrabold text-sm text-slate-900">InvoiceLens</span>
+                </div>
+
+                <div className="space-y-1">
+                  <button 
+                    onClick={() => setActiveTab('invoices')}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      activeTab === 'invoices' ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>Invoices</span>
+                  </button>
+
+                  <button 
+                    onClick={() => setActiveTab('search')}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      activeTab === 'search' ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Search className="w-4 h-4" />
+                    <span>Content Search</span>
+                  </button>
+
+                  <button 
+                    onClick={onNavigateDashboard}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    <UploadCloud className="w-4 h-4" />
+                    <span>Upload Invoice</span>
+                  </button>
+
+                  <button 
+                    onClick={onNavigateDashboard}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span>Settings</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Sidebar bottom plan status */}
+              <div className="p-3 bg-brand-50/60 rounded-xl border border-brand-100 text-[11px]">
+                <p className="font-bold text-brand-900">Workspace: Pro</p>
+                <p className="text-slate-500 mt-0.5">85% quota used this month</p>
+              </div>
+            </div>
+
+            {/* Main Content Area */}
+            <div className="flex-1 p-5 sm:p-6 bg-slate-50 overflow-y-auto">
+              
+              {/* Stats Bar */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Processed Invoices</span>
+                  <div className="text-lg font-extrabold text-slate-900 mt-0.5">1,482</div>
+                </div>
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Indexed Amount</span>
+                  <div className="text-lg font-extrabold text-slate-900 mt-0.5">$384,290</div>
+                </div>
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Search Speed</span>
+                  <div className="text-lg font-extrabold text-brand-600 mt-0.5">42ms</div>
+                </div>
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">AI Accuracy</span>
+                  <div className="text-lg font-extrabold text-emerald-600 mt-0.5">99.8%</div>
+                </div>
+              </div>
+
+              {/* Tab: Invoices List View */}
+              {activeTab === 'invoices' ? (
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                  <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800">Recent Invoice Documents</span>
+                    <button 
+                      onClick={onNavigateDashboard}
+                      className="text-[11px] font-semibold text-brand-600 hover:text-brand-700"
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th className="p-3">Vendor</th>
+                        <th className="p-3">Invoice #</th>
+                        <th className="p-3">Date</th>
+                        <th className="p-3 text-right">Amount</th>
+                        <th className="p-3 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {[
+                        { vendor: 'Amazon Web Services', num: 'INV-2024-8842', date: '2024-08-15', amount: '$1,842.50', status: 'Extracted' },
+                        { vendor: 'Dell Technologies', num: 'INV-990231', date: '2024-07-22', amount: '$8,450.00', status: 'Extracted' },
+                        { vendor: 'Datadog Observability', num: 'DD-55102', date: '2024-07-31', amount: '$620.00', status: 'Extracted' },
+                        { vendor: 'Google Cloud EMEA', num: 'GCP-009941', date: '2024-06-30', amount: '$3,120.40', status: 'Extracted' },
+                      ].map((row, i) => (
+                        <tr key={i} className="hover:bg-slate-50/60">
+                          <td className="p-3 font-semibold text-slate-800">{row.vendor}</td>
+                          <td className="p-3 font-mono text-slate-500">{row.num}</td>
+                          <td className="p-3 text-slate-500">{row.date}</td>
+                          <td className="p-3 text-right font-mono font-bold text-slate-900">{row.amount}</td>
+                          <td className="p-3 text-center">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                              <CheckCircle2 className="w-3 h-3" />
+                              {row.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                /* Tab: Content Search View */
+                <div className="bg-white rounded-xl border border-slate-200 p-5">
+                  <div className="flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 mb-4">
+                    <Search className="w-4 h-4 text-brand-600" />
+                    <span className="text-xs text-slate-700 font-medium">Query: "Workstations with 64GB RAM"</span>
+                  </div>
+                  <div className="p-3.5 bg-brand-50/50 rounded-xl border border-brand-200">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-900">Found in Dell Technologies (INV-990231)</span>
+                      <span className="font-mono font-bold text-slate-800">$7,200.00</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      Line item matched: <strong className="text-brand-700">Dell Precision 5680 Workstation i9 64GB</strong> (Qty: 2)
+                    </p>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+};

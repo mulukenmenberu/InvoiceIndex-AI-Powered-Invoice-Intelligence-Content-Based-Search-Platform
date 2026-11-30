@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import { UploadCloud, X, CheckCircle2, Loader2 } from 'lucide-react';
+
+interface UploadModalProps {
+  onClose: () => void;
+}
+
+export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
+  const [dragActive, setDragActive] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'done'>('idle');
+
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(true);
+    } else if (e.type === 'dragleave') {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileSelected(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      handleFileSelected(e.target.files[0]);
+    }
+  };
+
+  const handleFileSelected = (file: File) => {
+    setSelectedFile(file);
+    setStatus('uploading');
+    
+    // Simulate pipeline transitions
+    setTimeout(() => {
+      setStatus('processing');
+      setTimeout(() => {
+        setStatus('done');
+      }, 1200);
+    }, 1000);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95">
+        
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <h3 className="text-lg font-extrabold text-slate-900 mb-1">
+          Upload Invoice Document
+        </h3>
+        <p className="text-xs text-slate-500 mb-6">
+          Supported formats: PDF, PNG, JPG (up to 25MB). Encrypted directly to AWS S3.
+        </p>
+
+        {status === 'idle' && (
+          <div
+            onDragEnter={handleDrag}
+            onDragLeave={handleDrag}
+            onDragOver={handleDrag}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
+              dragActive 
+                ? 'border-brand-500 bg-brand-50/60' 
+                : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50/50'
+            }`}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+              <UploadCloud className="w-7 h-7" />
+            </div>
+
+            <p className="text-sm font-bold text-slate-800">
+              Drag & Drop your invoice here
+            </p>
+            <p className="text-xs text-slate-400 mt-1">or browse files from your computer</p>
+
+            <label className="mt-4 inline-block px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold cursor-pointer hover:bg-brand-700 transition-colors shadow-sm">
+              Browse Document
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+        )}
+
+        {(status === 'uploading' || status === 'processing') && (
+          <div className="py-10 text-center space-y-4">
+            <Loader2 className="w-10 h-10 text-brand-600 animate-spin mx-auto" />
+            <div>
+              <p className="text-sm font-bold text-slate-800">
+                {status === 'uploading' ? 'Uploading to secure S3 storage...' : 'Amazon Bedrock AI extracting structured tokens...'}
+              </p>
+              <p className="text-xs text-slate-400 mt-1">
+                {selectedFile?.name} ({(selectedFile?.size ? selectedFile.size / 1024 : 0).toFixed(0)} KB)
+              </p>
+            </div>
+          </div>
+        )}
+
+        {status === 'done' && (
+          <div className="py-8 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-7 h-7" />
+            </div>
+            <div>
+              <h4 className="text-base font-bold text-slate-900">Invoice Extracted & Indexed!</h4>
+              <p className="text-xs text-slate-500 mt-1">
+                Line items, VAT rates, and vendor fields are now immediately searchable across the platform.
+              </p>
+            </div>
+            <button
+              onClick={onClose}
+              className="mt-4 px-6 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors"
+            >
+              Done
+            </button>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+};
