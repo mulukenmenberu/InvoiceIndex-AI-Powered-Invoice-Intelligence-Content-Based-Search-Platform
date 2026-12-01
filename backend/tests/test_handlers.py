@@ -1,0 +1,153 @@
+"""Unit tests for Lambda function handlers."""
+
+import json
+from unittest.mock import MagicMock
+from src.functions.auth.handler import handler as auth_handler
+from src.functions.delete_invoice.handler import handler as delete_handler
+from src.functions.get_invoice.handler import handler as get_handler
+from src.functions.process_invoice.handler import handler as process_handler
+from src.functions.search_invoices.handler import handler as search_handler
+from src.functions.upload_invoice.handler import handler as upload_handler
+from src.models.invoice import Invoice
+from src.schemas.auth import TokenResponse
+from src.schemas.invoice import InvoiceResponse, InvoiceUploadResponse
+
+
+def test_auth_handler_options_cors() -> None:
+    event = {"httpMethod": "OPTIONS", "path": "/auth/login"}
+    response = auth_handler(event)
+    assert response["statusCode"] == 200
+    assert "Access-Control-Allow-Origin" in response["headers"]
+
+
+def test_auth_handler_register(monkeypatch) -> None:
+    mock_auth = MagicMock()
+    mock_auth.register.return_value = TokenResponse(
+        access_token="mock-jwt-token",
+        user_id="user-123",
+        email="test@invoiceindex.io",
+    )
+    monkeypatch.setattr("src.functions.auth.handler.auth_service", mock_auth)
+
+    event = {
+        "httpMethod": "POST",
+        "path": "/auth/register",
+        "body": json.dumps({"email": "test@invoiceindex.io", "password": "Password123!"}),
+    }
+    response = auth_handler(event)
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert body["success"] is True
+    assert body["data"]["access_token"] == "mock-jwt-token"
+
+
+def test_upload_invoice_handler(monkeypatch) -> None:
+    mock_service = MagicMock()
+    mock_service.initiate_upload.return_value = InvoiceUploadResponse(
+        invoice_id="inv-123",
+        upload_url="https://s3.amazonaws.com/test-bucket/raw/inv-123.pdf?signature=xyz",
+        s3_key="raw/demo-user/inv-123.pdf",
+        expires_in_seconds=900,
+    )
+    monkeypatch.setattr("src.functions.upload_invoice.handler.invoice_service", mock_service)
+
+    event = {
+        "httpMethod": "POST",
+        "body": json.dumps({"file_name": "receipt.pdf", "content_type": "application/pdf"}),
+    }
+    response = upload_handler(event)
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert body["success"] is True
+    assert "upload_url" in body["data"]
+
+
+def test_search_invoices_handler(monkeypatch) -> None:
+    mock_service = MagicMock()
+    mock_service.search.return_value = MagicMock(
+        model_dump=lambda: {"query": "EC2", "total_matches": 1, "items": []}
+    )
+    monkeypatch.setattr("src.functions.search_invoices.handler.search_service", mock_service)
+
+    event = {
+        "httpMethod": "GET",
+        "queryStringParameters": {"q": "EC2"},
+    }
+    response = search_handler(event)
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["success"] is True
+    assert body["data"]["query"] == "EC2"
+
+
+def test_get_invoice_handler(monkeypatch) -> None:
+    mock_service = MagicMock()
+    mock_service.get_invoice_details.return_value = InvoiceResponse(
+        invoice_id="inv-123",
+        user_id="demo-user",
+        invoice_number="INV-8842",
+        vendor_name="AWS",
+        issue_date="2024-08-15",
+        currency="USD",
+        subtotal=100.0,
+        tax_amount=20.0,
+        total_amount=120.0,
+        status="PROCESSED",
+        confidence_score=99.0,
+        s3_key="raw/demo-user/inv-123.pdf",
+        created_at="2024-08-15T10:00:00Z",
+    )
+    monkeypatch.setattr("src.functions.get_invoice.handler.invoice_service", mock_service)
+
+    event = {
+        "httpMethod": "GET",
+        "pathParameters": {"id": "inv-123"},
+    }
+    response = get_handler(event)
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["data"]["invoice_id"] == "inv-123"
+
+
+def test_delete_invoice_handler(monkeypatch) -> None:
+    mock_service = MagicMock()
+    mock_service.delete_invoice.return_value = True
+    monkeypatch.setattr("src.functions.delete_invoice.handler.invoice_service", mock_service)
+
+    event = {
+        "httpMethod": "DELETE",
+        "pathParameters": {"id": "inv-123"},
+    }
+    response = delete_handler(event)
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["data"]["deleted"] is True
+
+
+def test_process_invoice_s3_event(monkeypatch) -> None:
+    mock_service = MagicMock()
+    mock_service.process_s3_document.return_value = Invoice(
+        invoice_id="inv-test",
+        user_id="user-1",
+        s3_key="raw/user-1/inv-test.pdf",
+        file_name="inv-test.pdf",
+        content_type="application/pdf",
+        status="PROCESSED",
+    )
+    monkeypatch.setattr("src.functions.process_invoice.handler.invoice_service", mock_service)
+
+    s3_event = {
+        "Records": [
+            {
+                "eventSource": "aws:s3",
+                "s3": {
+                    "bucket": {"name": "test-bucket"},
+                    "object": {"key": "raw%2Fuser-1%2Finv-test.pdf"},
+                },
+            }
+        ]
+    }
+    response = process_handler(s3_event)
+    assert response["statusCode"] == 200
+    assert response["processed_count"] == 1
+    assert response["processed_keys"] == ["raw/user-1/inv-test.pdf"]
