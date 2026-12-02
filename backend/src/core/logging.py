@@ -1,6 +1,7 @@
 """Structured logging and telemetry using AWS Lambda Powertools."""
 
 import os
+
 from aws_lambda_powertools import Logger, Metrics, Tracer
 
 service_name = os.getenv("POWERTOOLS_SERVICE_NAME", "invoiceindex-backend")

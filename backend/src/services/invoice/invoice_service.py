@@ -2,7 +2,8 @@
 
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from src.core.logging import logger
 from src.models.invoice import Invoice
 from src.repositories.invoice_repo import InvoiceRepository
@@ -35,27 +36,66 @@ class InvoiceService:
         file_name: str,
         content_type: str,
     ) -> InvoiceUploadResponse:
-        """Create initial database record and generate presigned PUT URL."""
+        """Create initial database record and generate presigned PUT URL.
+
+        Ensures upload initiation is failure-safe: presigned URL is generated
+        first, and any subsequent persistence failures clean up orphaned records.
+        Validates content-type consistency and ensures signed S3 content-type matches.
+        """
+        # Normalize and validate content type
+        normalized_content_type = content_type.strip().lower()
+        if normalized_content_type == "image/jpg":
+            normalized_content_type = "image/jpeg"
+
+        allowed_content_types = {"application/pdf", "image/png", "image/jpeg"}
+        if normalized_content_type not in allowed_content_types:
+            allowed_types_str = ", ".join(sorted(allowed_content_types))
+            raise ValueError(f"Unsupported content type '{content_type}'. Allowed: {allowed_types_str}")
+
+        # Validate filename and extension matching
+        clean_file_name = file_name.strip()
+        base_name = os.path.basename(clean_file_name)
+        if not base_name or ".." in clean_file_name or "/" in clean_file_name or "\\" in clean_file_name:
+            raise ValueError("file_name must be a simple filename without directory paths")
+
+        ext = os.path.splitext(clean_file_name)[1].lower()
+        allowed_ext_map = {
+            "application/pdf": {".pdf"},
+            "image/png": {".png"},
+            "image/jpeg": {".jpg", ".jpeg"},
+        }
+        if ext not in allowed_ext_map[normalized_content_type]:
+            allowed = ", ".join(sorted(allowed_ext_map[normalized_content_type]))
+            raise ValueError(f"File extension '{ext}' does not match content type '{normalized_content_type}'. Expected: {allowed}")
+
         invoice_id = str(uuid.uuid4())
-        ext = os.path.splitext(file_name)[1].lower() or ".pdf"
         s3_key = f"raw/{user_id}/{invoice_id}{ext}"
 
-        # Initialize pending invoice record
+        # 1. Generate presigned upload URL first:
+        # If generation fails, no database record is created.
+        upload_url = self.s3_service.generate_presigned_upload_url(
+            s3_key=s3_key,
+            content_type=normalized_content_type,
+        )
+
+        # 2. Persist initial pending invoice record
         invoice = Invoice(
             invoice_id=invoice_id,
             user_id=user_id,
             s3_key=s3_key,
-            file_name=file_name,
-            content_type=content_type,
+            file_name=base_name,
+            content_type=normalized_content_type,
             status="UPLOADED",
         )
-        self.invoice_repo.save(invoice)
-
-        # Generate presigned upload URL
-        upload_url = self.s3_service.generate_presigned_upload_url(
-            s3_key=s3_key,
-            content_type=content_type,
-        )
+        try:
+            self.invoice_repo.save(invoice)
+        except Exception as e:
+            logger.error(f"Failed to persist pending invoice record for {invoice_id}: {e}")
+            try:
+                self.invoice_repo.delete(user_id, invoice_id)
+            except Exception:
+                pass
+            raise
 
         return InvoiceUploadResponse(
             invoice_id=invoice_id,
@@ -68,20 +108,23 @@ class InvoiceService:
         """Fetch raw document from S3, invoke Bedrock AI extraction, and update DynamoDB."""
         logger.info(f"Starting document extraction pipeline for S3 key: {s3_key}")
 
-        # Locate corresponding database record
+        # Locate corresponding database record via key-derived lookup
         invoice = self.invoice_repo.find_by_s3_key(s3_key)
         if not invoice:
-            # If not yet registered by upload API, derive from s3 key prefix raw/{user_id}/{invoice_id}.ext
-            parts = s3_key.split("/")
-            user_id = parts[1] if len(parts) >= 3 else "system"
-            filename = parts[-1]
-            invoice_id = os.path.splitext(filename)[0]
+            # If not yet registered by upload API, derive from canonical S3 key pattern raw/{user_id}/{invoice_id}.ext
+            parsed = self.invoice_repo.parse_s3_key(s3_key)
+            if not parsed:
+                raise ValueError(f"Invalid S3 key format for invoice processing: {s3_key}")
+            user_id, invoice_id = parsed
+            filename = s3_key.split("/")[-1]
+            ext = os.path.splitext(filename)[1].lower()
+            content_type = "application/pdf" if ext == ".pdf" else "image/png" if ext == ".png" else "image/jpeg"
             invoice = Invoice(
                 invoice_id=invoice_id,
                 user_id=user_id,
                 s3_key=s3_key,
                 file_name=filename,
-                content_type="application/pdf" if s3_key.endswith(".pdf") else "image/jpeg",
+                content_type=content_type,
                 status="PROCESSING",
             )
 
@@ -117,7 +160,7 @@ class InvoiceService:
             invoice.confidence_score = extracted.confidence_score
             invoice.line_items = [li.model_dump() for li in extracted.line_items]
             invoice.tax_breakdowns = [tb.model_dump() for tb in extracted.tax_breakdowns]
-            invoice.updated_at = datetime.now(timezone.utc).isoformat()
+            invoice.updated_at = datetime.now(UTC).isoformat()
 
             self.invoice_repo.save(invoice)
             logger.info(f"Successfully processed invoice {invoice.invoice_id}")
@@ -125,7 +168,7 @@ class InvoiceService:
         except Exception as e:
             logger.error(f"Failed to process document {s3_key}: {e}")
             invoice.status = "FAILED"
-            invoice.updated_at = datetime.now(timezone.utc).isoformat()
+            invoice.updated_at = datetime.now(UTC).isoformat()
             self.invoice_repo.save(invoice)
             raise
 

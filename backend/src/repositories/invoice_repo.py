@@ -1,8 +1,11 @@
 """DynamoDB repository for invoice document data."""
 
+import os
 from typing import Any
-from boto3.dynamodb.conditions import Attr, Key
+
+from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
+
 from src.core.config import get_settings
 from src.core.logging import logger
 from src.models.invoice import Invoice
@@ -73,20 +76,33 @@ class InvoiceRepository:
             logger.error(f"Failed to delete invoice {invoice_id}: {e}")
             raise
 
+    @staticmethod
+    def parse_s3_key(s3_key: str) -> tuple[str, str] | None:
+        """Derive user_id and invoice_id from the canonical S3 key: raw/{user_id}/{invoice_id}{ext}."""
+        clean_key = s3_key.strip("/")
+        parts = clean_key.split("/")
+        if len(parts) >= 3 and parts[0] == "raw":
+            user_id = parts[1]
+            filename = parts[-1]
+            invoice_id = os.path.splitext(filename)[0]
+            if user_id and invoice_id:
+                return user_id, invoice_id
+        return None
+
     def find_by_s3_key(self, s3_key: str) -> Invoice | None:
-        """Scan or search for invoice record by its unique S3 storage key."""
-        try:
-            response = self.table.scan(
-                FilterExpression=Attr("s3_key").eq(s3_key),
-                Limit=1,
-            )
-            items = response.get("Items", [])
-            if not items:
-                return None
-            return Invoice.from_dynamodb_item(items[0])
-        except ClientError as e:
-            logger.error(f"Failed to query invoice by s3_key {s3_key}: {e}")
-            raise
+        """Locate invoice record by deriving primary key from canonical S3 key.
+
+        Avoids full table scans by extracting user_id and invoice_id directly
+        from the canonical storage path (raw/{user_id}/{invoice_id}.{ext})
+        and performing an O(1) point lookup on (pk=USER#{user_id}, sk=INVOICE#{invoice_id}).
+        """
+        parsed = self.parse_s3_key(s3_key)
+        if parsed:
+            user_id, invoice_id = parsed
+            return self.get_by_id(user_id, invoice_id)
+
+        logger.warning(f"Could not locate invoice for non-canonical S3 key: {s3_key}")
+        return None
 
     def search(
         self,

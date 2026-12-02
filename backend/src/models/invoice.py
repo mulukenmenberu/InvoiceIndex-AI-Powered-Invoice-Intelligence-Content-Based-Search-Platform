@@ -1,7 +1,7 @@
 """Invoice domain entity."""
 
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -31,7 +31,7 @@ def _convert_decimals_to_floats(obj: Any) -> Any:
 @dataclass
 class Invoice:
     """Invoice entity stored in DynamoDB.
-    
+
     Supports dynamic key-value pairs, arbitrary headings/titles, and flexible tables
     to accommodate diverse international formats and company-specific templates.
     """
@@ -42,14 +42,14 @@ class Invoice:
     file_name: str
     content_type: str
     status: str = "UPLOADED"
-    
+
     # Dynamic schema-free extraction fields (primary data store)
     document_title: str | None = None
     key_value_pairs: dict[str, Any] = field(default_factory=dict)
     tables: list[dict[str, Any]] = field(default_factory=list)
     extracted_data: dict[str, Any] = field(default_factory=dict)
     raw_summary: str | None = None
-    
+
     # Normalized helper fields (inferred or extracted for fast querying/sorting)
     invoice_number: str = "UNKNOWN"
     vendor_name: str = "Unknown Vendor"
@@ -63,14 +63,14 @@ class Invoice:
     confidence_score: float = 0.0
     line_items: list[dict[str, Any]] = field(default_factory=list)
     tax_breakdowns: list[dict[str, Any]] = field(default_factory=list)
-    
+
     # Search indexing tokens
     search_tokens: list[str] = field(default_factory=list)
     created_at: str = ""
     updated_at: str = ""
 
     def __post_init__(self) -> None:
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         if not self.created_at:
             self.created_at = now
         if not self.updated_at:
@@ -78,7 +78,7 @@ class Invoice:
 
     def generate_search_tokens(self) -> list[str]:
         """Produce normalized search tokens for fast content matching.
-        
+
         Recursively extracts tokens from ANY key-value pair, table, heading,
         and nested JSON data so any company or country's format is searchable.
         """

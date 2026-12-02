@@ -2,7 +2,9 @@
 
 import urllib.parse
 from typing import Any
+
 from aws_lambda_powertools.utilities.typing import LambdaContext
+
 from src.core.logging import logger
 from src.services.invoice.invoice_service import InvoiceService
 

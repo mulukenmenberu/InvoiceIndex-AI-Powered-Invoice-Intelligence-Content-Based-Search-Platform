@@ -1,7 +1,9 @@
 """Amazon S3 service for invoice document storage and presigned URLs."""
 
 from typing import Any
+
 from botocore.exceptions import ClientError
+
 from src.core.config import get_settings
 from src.core.logging import logger
 from src.services.aws.client_factory import get_s3_client

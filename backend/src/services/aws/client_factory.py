@@ -2,7 +2,9 @@
 
 from functools import lru_cache
 from typing import Any
+
 import boto3
+
 from src.core.config import get_settings
 
 

@@ -46,3 +46,114 @@ def test_extract_bearer_token() -> None:
 
     event_empty = {"headers": {}}
     assert extract_bearer_token(event_empty) is None
+
+
+def test_get_authenticated_user_id() -> None:
+    from src.utils.security import get_authenticated_user_id
+
+    # 1. Unauthenticated event
+    assert get_authenticated_user_id({}) is None
+    assert get_authenticated_user_id({"headers": {}}) is None
+
+    # 2. Bearer token in header
+    token = create_access_token(user_id="user-xyz-100", email="test@example.com")
+    assert get_authenticated_user_id({"headers": {"Authorization": f"Bearer {token}"}}) == "user-xyz-100"
+
+    # 3. Invalid token in header
+    assert get_authenticated_user_id({"headers": {"Authorization": "Bearer bad-token"}}) is None
+
+    # 4. API Gateway authorizer claims
+    event_claims = {
+        "requestContext": {
+            "authorizer": {
+                "claims": {"sub": "user-from-cognito-claims"}
+            }
+        }
+    }
+    assert get_authenticated_user_id(event_claims) == "user-from-cognito-claims"
+
+    # 5. API Gateway Lambda authorizer principalId
+    event_principal = {
+        "requestContext": {
+            "authorizer": {
+                "principalId": "user-from-principal"
+            }
+        }
+    }
+    assert get_authenticated_user_id(event_principal) == "user-from-principal"
+
+
+def test_settings_rejects_insecure_jwt_secret_in_production() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from src.core.config import Settings
+
+    # Default secret in production should be rejected
+    with pytest.raises(ValidationError, match="Insecure or default jwt_secret_key"):
+        Settings(
+            app_env="production",
+            jwt_secret_key="dev-secret-key-replace-in-production-environment-32chars",
+            s3_invoice_bucket="prod-invoices-123",
+            dynamodb_invoice_table="prod-invoices-table",
+            dynamodb_user_table="prod-users-table",
+            cors_allowed_origins="https://app.invoicelens.com",
+        )
+
+    # Short secret in production should be rejected
+    with pytest.raises(ValidationError, match="Insecure or default jwt_secret_key"):
+        Settings(
+            app_env="production",
+            jwt_secret_key="too-short-secret",
+            s3_invoice_bucket="prod-invoices-123",
+            dynamodb_invoice_table="prod-invoices-table",
+            dynamodb_user_table="prod-users-table",
+            cors_allowed_origins="https://app.invoicelens.com",
+        )
+
+    # Insecure secret in staging should be rejected
+    with pytest.raises(ValidationError, match="Insecure or default jwt_secret_key"):
+        Settings(
+            app_env="staging",
+            jwt_secret_key="dev-secret-key-replace-in-production-environment-32chars",
+        )
+
+    # Default secret allowed in local development
+    dev_settings = Settings(
+        app_env="development",
+        jwt_secret_key="dev-secret-key-replace-in-production-environment-32chars",
+    )
+    assert dev_settings.app_env == "development"
+
+    # Production requires non-dev infrastructure resources
+    with pytest.raises(ValidationError, match="s3_invoice_bucket"):
+        Settings(
+            app_env="production",
+            jwt_secret_key="a-secure-production-jwt-secret-with-more-than-32-chars",
+            s3_invoice_bucket="invoiceindex-invoices-dev",
+            dynamodb_invoice_table="prod-invoices-table",
+            dynamodb_user_table="prod-users-table",
+            cors_allowed_origins="https://app.invoicelens.com",
+        )
+
+    # Production rejects wildcard CORS
+    with pytest.raises(ValidationError, match="Wildcard CORS origin"):
+        Settings(
+            app_env="production",
+            jwt_secret_key="a-secure-production-jwt-secret-with-more-than-32-chars",
+            s3_invoice_bucket="prod-invoices-123",
+            dynamodb_invoice_table="prod-invoices-table",
+            dynamodb_user_table="prod-users-table",
+            cors_allowed_origins="*",
+        )
+
+    # Valid production settings pass
+    prod_settings = Settings(
+        app_env="production",
+        jwt_secret_key="a-secure-production-jwt-secret-with-more-than-32-chars",
+        s3_invoice_bucket="prod-invoices-123",
+        dynamodb_invoice_table="prod-invoices-table",
+        dynamodb_user_table="prod-users-table",
+        cors_allowed_origins="https://app.invoicelens.com",
+    )
+    assert prod_settings.app_env == "production"
