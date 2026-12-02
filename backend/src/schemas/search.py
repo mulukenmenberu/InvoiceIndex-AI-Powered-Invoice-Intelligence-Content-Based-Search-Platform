@@ -1,6 +1,7 @@
 """Search query and result Pydantic schemas."""
 
 from pydantic import BaseModel, Field
+
 from src.schemas.invoice import InvoiceResponse
 
 

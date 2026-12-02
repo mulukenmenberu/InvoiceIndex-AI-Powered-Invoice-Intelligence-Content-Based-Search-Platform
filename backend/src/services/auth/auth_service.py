@@ -1,6 +1,7 @@
 """Custom authentication service for user registration and JWT issuance."""
 
 import uuid
+
 from src.core.logging import logger
 from src.models.user import User
 from src.repositories.user_repo import UserRepository

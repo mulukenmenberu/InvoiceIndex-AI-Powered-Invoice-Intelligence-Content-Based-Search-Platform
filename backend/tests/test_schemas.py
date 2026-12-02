@@ -2,7 +2,8 @@
 
 import pytest
 from pydantic import ValidationError
-from src.schemas.auth import UserLoginRequest, UserRegisterRequest
+
+from src.schemas.auth import UserRegisterRequest
 from src.schemas.invoice import InvoiceExtractionResult, InvoiceUploadRequest, LineItemSchema
 
 
@@ -26,12 +27,53 @@ def test_invalid_email_raises_error() -> None:
 def test_invoice_upload_request_content_type() -> None:
     valid_pdf = InvoiceUploadRequest(file_name="doc.pdf", content_type="application/pdf")
     assert valid_pdf.content_type == "application/pdf"
+    assert valid_pdf.file_name == "doc.pdf"
 
     valid_png = InvoiceUploadRequest(file_name="receipt.png", content_type="image/png")
     assert valid_png.content_type == "image/png"
 
+    # Normalized jpg to image/jpeg
+    valid_jpg = InvoiceUploadRequest(file_name="invoice.jpg", content_type="image/jpg")
+    assert valid_jpg.content_type == "image/jpeg"
+
+    valid_jpeg = InvoiceUploadRequest(file_name="invoice.jpeg", content_type="image/jpeg")
+    assert valid_jpeg.content_type == "image/jpeg"
+
+    # Unsupported content types
     with pytest.raises(ValidationError):
         InvoiceUploadRequest(file_name="bad.exe", content_type="application/x-msdownload")
+
+    with pytest.raises(ValidationError):
+        InvoiceUploadRequest(file_name="doc.docx", content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+def test_invoice_upload_request_extension_mismatch() -> None:
+    # Extension doesn't match content type
+    with pytest.raises(ValidationError, match="does not match content type"):
+        InvoiceUploadRequest(file_name="document.pdf", content_type="image/png")
+
+    with pytest.raises(ValidationError, match="does not match content type"):
+        InvoiceUploadRequest(file_name="receipt.png", content_type="application/pdf")
+
+    with pytest.raises(ValidationError, match="does not match content type"):
+        InvoiceUploadRequest(file_name="photo.jpg", content_type="application/pdf")
+
+
+def test_invoice_upload_request_path_traversal() -> None:
+    # Directory traversal attempts
+    with pytest.raises(ValidationError, match="without path components"):
+        InvoiceUploadRequest(file_name="../../etc/passwd.pdf", content_type="application/pdf")
+
+    with pytest.raises(ValidationError, match="without path components"):
+        InvoiceUploadRequest(file_name="/var/log/secret.pdf", content_type="application/pdf")
+
+    # Filename without extension
+    with pytest.raises(ValidationError, match="valid extension"):
+        InvoiceUploadRequest(file_name="invoice-no-ext", content_type="application/pdf")
+
+    # Empty filename
+    with pytest.raises(ValidationError):
+        InvoiceUploadRequest(file_name="   ", content_type="application/pdf")
 
 
 def test_invoice_extraction_result_defaults() -> None:

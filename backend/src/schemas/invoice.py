@@ -1,7 +1,19 @@
 """Invoice and extraction Pydantic schemas."""
 
-from typing import Literal
-from pydantic import BaseModel, Field
+import os
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+# Supported media types and their valid file extensions
+ALLOWED_EXTENSIONS_BY_CONTENT_TYPE: dict[str, set[str]] = {
+    "application/pdf": {".pdf"},
+    "image/png": {".png"},
+    "image/jpeg": {".jpg", ".jpeg"},
+}
+ALL_ALLOWED_EXTENSIONS: set[str] = {
+    ext for exts in ALLOWED_EXTENSIONS_BY_CONTENT_TYPE.values() for ext in exts
+}
 
 
 class LineItemSchema(BaseModel):
@@ -24,7 +36,7 @@ class TaxBreakdownSchema(BaseModel):
 
 class InvoiceExtractionResult(BaseModel):
     """Structured extraction output produced by Amazon Bedrock.
-    
+
     Contains dynamic key-value pairs, flexible tables, and arbitrary extracted JSON
     to support invoices and receipts from any country or company format.
     """
@@ -60,13 +72,57 @@ class InvoiceExtractionResult(BaseModel):
 
 
 class InvoiceUploadRequest(BaseModel):
-    """Request payload to initiate a direct S3 document upload."""
+    """Request payload to initiate a direct S3 document upload with strict constraints."""
 
-    file_name: str
+    file_name: str = Field(min_length=1, max_length=255, description="Filename including extension")
     content_type: str = Field(
         pattern=r"^(application/pdf|image/png|image/jpeg|image/jpg)$",
-        description="Allowed formats: PDF, PNG, JPG",
+        description="Allowed formats: PDF, PNG, JPG/JPEG",
     )
+
+    @field_validator("file_name")
+    @classmethod
+    def validate_file_name(cls, v: str) -> str:
+        clean = v.strip()
+        if not clean:
+            raise ValueError("file_name cannot be empty or whitespace only")
+
+        # Prevent directory traversal attacks
+        base = os.path.basename(clean)
+        if base != clean or ".." in clean or "/" in clean or "\\" in clean:
+            raise ValueError("file_name must be a simple filename without path components or directory traversal")
+
+        ext = os.path.splitext(clean)[1].lower()
+        if not ext:
+            raise ValueError("file_name must have a valid extension (.pdf, .png, .jpg, .jpeg)")
+
+        if ext not in ALL_ALLOWED_EXTENSIONS:
+            allowed = ", ".join(sorted(ALL_ALLOWED_EXTENSIONS))
+            raise ValueError(f"File extension '{ext}' is not supported. Allowed: {allowed}")
+
+        return clean
+
+    @field_validator("content_type")
+    @classmethod
+    def normalize_content_type(cls, v: str) -> str:
+        norm = v.strip().lower()
+        if norm == "image/jpg":
+            return "image/jpeg"
+        return norm
+
+    @model_validator(mode="after")
+    def validate_extension_matches_content_type(self) -> "InvoiceUploadRequest":
+        ext = os.path.splitext(self.file_name)[1].lower()
+        allowed_exts = ALLOWED_EXTENSIONS_BY_CONTENT_TYPE.get(self.content_type, set())
+
+        if ext not in allowed_exts:
+            allowed_str = ", ".join(sorted(allowed_exts))
+            raise ValueError(
+                f"File extension '{ext}' does not match content type '{self.content_type}'. "
+                f"Expected one of: {allowed_str}"
+            )
+
+        return self
 
 
 class InvoiceUploadResponse(BaseModel):
@@ -96,7 +152,7 @@ class InvoiceResponse(BaseModel):
     confidence_score: float
     line_items: list[LineItemSchema] = Field(default_factory=list)
     tax_breakdowns: list[TaxBreakdownSchema] = Field(default_factory=list)
-    
+
     # Dynamic key-value pairs & schema-free data
     document_title: str | None = None
     key_value_pairs: dict[str, Any] = Field(default_factory=dict)

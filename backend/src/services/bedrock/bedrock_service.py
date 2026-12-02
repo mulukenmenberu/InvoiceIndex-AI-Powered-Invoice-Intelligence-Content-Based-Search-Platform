@@ -4,7 +4,9 @@ import base64
 import json
 import re
 from typing import Any
+
 from botocore.exceptions import ClientError
+
 from src.core.config import get_settings
 from src.core.logging import logger
 from src.schemas.invoice import InvoiceExtractionResult, LineItemSchema, TaxBreakdownSchema

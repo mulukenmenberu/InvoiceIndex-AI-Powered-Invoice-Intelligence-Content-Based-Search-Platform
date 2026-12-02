@@ -5,7 +5,7 @@ from aws_lambda_powertools.utilities.typing import LambdaContext
 from src.core.logging import logger
 from src.services.invoice.invoice_service import InvoiceService
 from src.utils.responses import error_response, success_response
-from src.utils.security import decode_access_token, extract_bearer_token
+from src.utils.security import get_authenticated_user_id
 
 invoice_service = InvoiceService()
 
@@ -17,12 +17,10 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
     if http_method == "OPTIONS":
         return success_response({"status": "ok"})
 
-    user_id = "demo-user"
-    token = extract_bearer_token(event)
-    if token:
-        payload = decode_access_token(token)
-        if payload and payload.get("sub"):
-            user_id = payload["sub"]
+    # Require authenticated user
+    user_id = get_authenticated_user_id(event)
+    if not user_id:
+        return error_response("Unauthorized: Valid authentication required", status_code=401)
 
     path_params = event.get("pathParameters") or {}
     invoice_id = path_params.get("id") or path_params.get("invoice_id")

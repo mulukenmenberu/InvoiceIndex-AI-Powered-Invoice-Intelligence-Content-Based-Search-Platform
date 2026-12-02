@@ -1,8 +1,10 @@
 """DynamoDB repository for user profiles and credentials."""
 
 from typing import Any
+
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
+
 from src.core.config import get_settings
 from src.core.logging import logger
 from src.models.user import User

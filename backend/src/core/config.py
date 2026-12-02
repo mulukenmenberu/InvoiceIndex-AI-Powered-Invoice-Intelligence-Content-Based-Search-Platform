@@ -2,7 +2,18 @@
 
 from functools import lru_cache
 from typing import Literal
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+INSECURE_OR_DEFAULT_JWT_SECRETS: set[str] = {
+    "dev-secret-key-replace-in-production-environment-32chars",
+    "secret",
+    "secretkey",
+    "changeme",
+    "admin",
+    "password",
+    "12345678",
+}
 
 
 class Settings(BaseSettings):
@@ -41,8 +52,65 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
+    @model_validator(mode="after")
+    def validate_production_and_security_settings(self) -> "Settings":
+        """Reject insecure/default credentials outside local dev and validate production settings."""
+        is_outside_local = self.app_env in ("production", "staging")
+
+        # 1. JWT Secret Key Validation
+        if is_outside_local:
+            secret = self.jwt_secret_key.strip()
+            secret_lower = secret.lower()
+            if (
+                secret in INSECURE_OR_DEFAULT_JWT_SECRETS
+                or "replace-in-production" in secret_lower
+                or "dev-secret" in secret_lower
+                or len(secret) < 32
+            ):
+                raise ValueError(
+                    f"Insecure or default jwt_secret_key is prohibited in {self.app_env} environment. "
+                    "A unique, cryptographically strong secret of at least 32 characters is required."
+                )
+
+        # 2. Production infrastructure settings validation
+        if self.app_env == "production":
+            if not self.s3_invoice_bucket or self.s3_invoice_bucket.endswith("-dev"):
+                raise ValueError(
+                    f"Production environment requires an explicit non-dev s3_invoice_bucket (got '{self.s3_invoice_bucket}')."
+                )
+
+            if not self.dynamodb_invoice_table or self.dynamodb_invoice_table.endswith("-dev"):
+                raise ValueError(
+                    f"Production environment requires an explicit non-dev dynamodb_invoice_table (got '{self.dynamodb_invoice_table}')."
+                )
+
+            if not self.dynamodb_user_table or self.dynamodb_user_table.endswith("-dev"):
+                raise ValueError(
+                    f"Production environment requires an explicit non-dev dynamodb_user_table (got '{self.dynamodb_user_table}')."
+                )
+
+            if self.cors_allowed_origins == "*":
+                raise ValueError(
+                    "Wildcard CORS origin ('*') is prohibited in production environment. "
+                    "Explicit allowed origin(s) must be specified."
+                )
+
+        # 3. Timeout & expiration sanity checks
+        if self.jwt_expiration_minutes <= 0 or self.jwt_expiration_minutes > 43200:
+            raise ValueError("jwt_expiration_minutes must be between 1 and 43200 (30 days)")
+
+        if self.presigned_url_expiration_seconds <= 0 or self.presigned_url_expiration_seconds > 604800:
+            raise ValueError("presigned_url_expiration_seconds must be between 1 and 604800 (7 days)")
+
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:
     """Return cached application settings singleton."""
     return Settings()
+
+
+def validate_startup_settings() -> Settings:
+    """Validate settings at service startup, failing fast on invalid configuration."""
+    return get_settings()
